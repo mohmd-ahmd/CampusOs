@@ -1,5 +1,6 @@
 import os
 from dotenv import load_dotenv
+from datetime import timedelta
 """
 Django settings for config project.
 
@@ -48,6 +49,8 @@ INSTALLED_APPS = [
     'accounts.apps.AccountsConfig',
     'organizations.apps.OrganizationsConfig',
     'departments.apps.DepartmentsConfig',
+    'employees.apps.EmployeesConfig',
+
 ]
 
 MIDDLEWARE = [
@@ -136,3 +139,18 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'accounts.User'
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES' : [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES' : [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+
+}
+SIMPLE_JWT = {
+    'ACESS_TOKEN_LIFETIME' : timedelta(minutes=15),
+    'REFRESH_TOKEN_LIFETIME' : timedelta(days=1),
+    'SIGNING_KEY': os.getenv('JWT_SIGNING_KEY')
+}
