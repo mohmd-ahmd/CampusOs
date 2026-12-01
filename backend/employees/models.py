@@ -16,7 +16,7 @@ class Employee(models.Model):
         blank=True
     )
 
-    camppus_department = models.ForeignKey(
+    campus_department = models.ForeignKey(
         CampusDepartment, 
         on_delete=models.PROTECT, 
         related_name='employees'
@@ -41,9 +41,9 @@ class Employee(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    class meta:
+    class Meta:
         ordering = ['full_name']
 
-    def __str__ (self):
+    def __str__(self):
         return f"{self.employee_id} - {self.full_name}"
 # Create your models here.

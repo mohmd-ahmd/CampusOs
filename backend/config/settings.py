@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles', 
     #Thirs-party applications
     'rest_framework',
+    'django_filters',
 
     # CampusOS applications
     'accounts.apps.AccountsConfig',
@@ -147,10 +148,14 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES' : [
         'rest_framework.permissions.IsAuthenticated',
     ],
-
+    'DEFAULT_FILTER_BACKENDS': [
+        'django_filters.rest_framework.DjangoFilterBackend'
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 10,
 }
 SIMPLE_JWT = {
-    'ACESS_TOKEN_LIFETIME' : timedelta(minutes=15),
-    'REFRESH_TOKEN_LIFETIME' : timedelta(days=1),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
     'SIGNING_KEY': os.getenv('JWT_SIGNING_KEY')
 }
