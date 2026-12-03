@@ -55,9 +55,9 @@ class RolePermissionAdmin(admin.ModelAdmin):
     list_filter = ("effect", 'role')   
 @admin.register(UserAccessAssignment)
 class UserAccessAssignmentAdmin(admin.ModelAdmin):
-    list_display = ("user", "role", "scope_type", "organization", "zone", "campus", "is_active")
-    search_fields = ("user__email", "role__name")
-    list_filter = ("scope_type", 'role', 'is_active') 
+    list_display = ("user", "scope_type", "organization", "zone", "campus", "is_active")
+    search_fields = ("user__email",)
+    list_filter = ("scope_type", 'is_active') 
 
 @admin.register(UserAccessAssignmentPermissions)
 class UserAccessAssignmentPermissionsAdmin(admin.ModelAdmin):

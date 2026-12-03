@@ -29,11 +29,23 @@ class User(AbstractUser):
         unique=True,
         verbose_name="Email Address"
     )
+    is_main_hr = models.BooleanField(
+        default=False,
+        verbose_name="Main HR Account"
+    )
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []    
 
     objects = CustomUserManager()
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["is_main_hr"],
+                condition=models.Q(is_main_hr=True),
+                name="only_one_main_hr_account"
+            )
+        ]
 
     def __str__(self):
         return self.email
@@ -118,11 +130,6 @@ class UserAccessAssignment(models.Model):
         on_delete=models.CASCADE,
         related_name='access_assignments'
     )
-    role = models.ForeignKey(
-        Role,
-        on_delete=models.PROTECT,
-        related_name='user_assignments'
-    )
     scope_type = models.CharField(
         max_length=10,
         choices=ScopeType.choices,
@@ -159,7 +166,7 @@ class UserAccessAssignment(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     class Meta:
-        ordering = ["user", "role"]
+        ordering = ["user"]
 
         constraints = [
             models.CheckConstraint(
@@ -190,7 +197,6 @@ class UserAccessAssignment(models.Model):
             models.UniqueConstraint(
                 fields=[
                     "user",
-                    "role",
                     "scope_type",
                     "organization",
                     "zone",
@@ -211,7 +217,7 @@ class UserAccessAssignment(models.Model):
             if not self.campus_id or self.organization_id or self.zone_id:
                 raise ValidationError("Campus access requires a campus only.")
     def __str__(self):
-        return f"{self.user.email} - {self.role.name} ({self.scope_type})"
+        return f"{self.user.email} - ({self.scope_type})"
 class UserAccessAssignmentPermissions(models.Model):
     class Effects(models.TextChoices):
         ALLOW = 'ALLOW', 'Allow'
