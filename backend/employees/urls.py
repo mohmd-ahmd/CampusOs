@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     EmployeeListCreateAPIView,
     EmployeeDetailAPIView,
+    EmployeeTransferHistoryAPIView
 )
 
 urlpatterns = [
@@ -15,5 +16,10 @@ urlpatterns = [
         'employees/<int:pk>/',
         EmployeeDetailAPIView.as_view(),
         name='employee-detail'
+    ),
+    path(
+    'employees/<int:pk>/transfer-history/',
+    EmployeeTransferHistoryAPIView.as_view(),
+    name='employee-transfer-history'
     ),
 ]

@@ -18,6 +18,7 @@ class Command(BaseCommand):
             ("employees.edit", "Edit Employees", "Employees"),
             ("employees.delete", "Delete Employees", "Employees"),
             ("employees.export", "Export Employees", "Employees"),
+            ("employees.transfer", "Transfer Employees","Employees"),
 
             # Organizations
             ("organizations.view", "View Organizations", "Organizations"),

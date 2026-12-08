@@ -1,5 +1,7 @@
 from django.db import models
 from departments.models import CampusDepartment
+from django.conf import settings
+
 class Employee(models.Model):
     employee_id = models.CharField(
         max_length=30,
@@ -46,4 +48,42 @@ class Employee(models.Model):
 
     def __str__(self):
         return f"{self.employee_id} - {self.full_name}"
-# Create your models here.
+class EmployeeTransferHistory(models.Model):
+    employee = models.ForeignKey(
+        Employee,
+        on_delete=models.PROTECT,
+        related_name='transfer_history'
+    )
+
+    from_department = models.ForeignKey(
+        CampusDepartment,
+        on_delete=models.PROTECT,
+        related_name='transfers_from'
+    )
+
+    to_department = models.ForeignKey(
+        CampusDepartment,
+        on_delete=models.PROTECT,
+        related_name='transfers_to'
+    )
+
+    transfer_date = models.DateField()
+
+    transferred_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='employee_transfers'
+    )
+
+    remarks = models.TextField(blank=True, null=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-transfer_date', '-created_at']
+
+    def __str__(self):
+        return (
+            f"{self.employee.employee_id}: "
+            f"{self.from_department} -> {self.to_department}"
+        )
