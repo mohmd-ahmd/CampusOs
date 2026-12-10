@@ -1,49 +1,65 @@
+
 from rest_framework.exceptions import PermissionDenied
 from accounts.services.authorization import has_permission
 from rest_framework import generics
 from rest_framework import filters
 from rest_framework.permissions import IsAuthenticated
 from django_filters.rest_framework import DjangoFilterBackend
-from .models import Employee, EmployeeTransferHistory
 from django.db import transaction
 from django.utils import timezone
-from .serializers import EmployeeSerializer, EmployeeTransferHistorySerializer
-from .services import get_accessible_employees
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
+from .models import Employee, EmployeeTransferHistory
+from .serializers import EmployeeSerializer, EmployeeTransferHistorySerializer
+from .services import get_accessible_employees
 
 
 class EmployeeListCreateAPIView(generics.ListCreateAPIView):
     serializer_class = EmployeeSerializer
     permission_classes = [IsAuthenticated]
 
-    filterset_fields = ['employee_status', 'gender', 'campus_department',]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter,filters.OrderingFilter,]
-    search_fields = ['employee_id', 'full_name', 'father_name', 'phone', 'designation',]
-    ordering_fields = ['full_name', 'employee_id', 'date_joined','created_at',]
-    ordering = ['full_name',]
+    filterset_fields = ['employee_status', 'gender', 'campus_department']
+    filter_backends = [
+        DjangoFilterBackend,
+        filters.SearchFilter,
+        filters.OrderingFilter,
+    ]
+    search_fields = [
+        'employee_id', 'full_name', 'father_name', 'phone', 'designation'
+    ]
+    ordering_fields = [
+        'full_name', 'employee_id', 'date_joined', 'created_at'
+    ]
+    ordering = ['full_name']
     http_method_names = ['get', 'post', 'head', 'options']
+
     def get_queryset(self):
         return get_accessible_employees(self.request.user)
+
     def perform_create(self, serializer):
         campus_department = serializer.validated_data['campus_department']
-        campus = campus_department.campus
+
         allowed = has_permission(
             self.request.user,
             "employees.add",
-            campus=campus
+            campus_department=campus_department
         )
+
         if not allowed:
             raise PermissionDenied(
-                "You do not have permission to add employees at this campus."
+                "You do not have permission to add employees "
+                "in this department."
             )
+
         serializer.save()
+
     parser_classes = [
         MultiPartParser,
         FormParser,
         JSONParser,
-    ]    
-        
+    ]
+
+
 class EmployeeDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = EmployeeSerializer
     permission_classes = [IsAuthenticated]
@@ -69,19 +85,17 @@ class EmployeeDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
         employee = serializer.instance
 
         source_department = employee.campus_department
-        source_campus = source_department.campus
 
         destination_department = serializer.validated_data.get(
             'campus_department',
             source_department
         )
 
-        destination_campus = destination_department.campus
-
+        # Check permission to edit in the source department.
         if not has_permission(
             self.request.user,
             "employees.edit",
-            campus=source_campus
+            campus_department=source_department
         ):
             raise PermissionDenied(
                 "You do not have permission to edit this employee."
@@ -90,23 +104,26 @@ class EmployeeDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
         is_transfer = source_department.id != destination_department.id
 
         if is_transfer:
+            # Check transfer permission in the source department.
             if not has_permission(
                 self.request.user,
                 "employees.transfer",
-                campus=source_campus
-            ):
-                raise PermissionDenied(
-                    "You do not have permission to transfer employees."
-                )
-
-            if not has_permission(
-                self.request.user,
-                "employees.transfer",
-                campus=destination_campus
+                campus_department=source_department
             ):
                 raise PermissionDenied(
                     "You do not have permission to transfer employees "
-                    "to the destination campus."
+                    "from this department."
+                )
+
+            # Check transfer permission in the destination department.
+            if not has_permission(
+                self.request.user,
+                "employees.transfer",
+                campus_department=destination_department
+            ):
+                raise PermissionDenied(
+                    "You do not have permission to transfer employees "
+                    "to this department."
                 )
 
         with transaction.atomic():
@@ -122,12 +139,12 @@ class EmployeeDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
                 )
 
     def perform_destroy(self, instance):
-        campus = instance.campus_department.campus
+        department = instance.campus_department
 
         allowed = has_permission(
             self.request.user,
             "employees.delete",
-            campus=campus
+            campus_department=department
         )
 
         if not allowed:
@@ -143,6 +160,7 @@ class EmployeeDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
         JSONParser,
     ]
 
+
 class EmployeeTransferHistoryAPIView(generics.ListAPIView):
     serializer_class = EmployeeTransferHistorySerializer
     permission_classes = [IsAuthenticated]
@@ -150,7 +168,6 @@ class EmployeeTransferHistoryAPIView(generics.ListAPIView):
     def get_queryset(self):
         employee_id = self.kwargs['pk']
 
-        # Check whether the user can view this employee
         accessible_employee = get_accessible_employees(
             self.request.user,
             permission_code="employees.view"
@@ -161,7 +178,6 @@ class EmployeeTransferHistoryAPIView(generics.ListAPIView):
                 "You do not have permission to view this employee's history."
             )
 
-        # Return this employee's transfer history
         return EmployeeTransferHistory.objects.filter(
             employee=accessible_employee
         ).select_related(

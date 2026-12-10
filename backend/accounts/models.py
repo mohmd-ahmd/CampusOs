@@ -3,6 +3,7 @@ from django.db import models
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from organizations.models import Organization, Zone, Campus
+from departments.models import CampusDepartment
 
 class CustomUserManager(BaseUserManager):
     def create_user(self, email, password=None, **extra_fields):
@@ -125,6 +126,7 @@ class UserAccessAssignment(models.Model):
         TRUST = 'TRUST', 'Trust-wide'
         ZONE = 'ZONE', 'Zone-specific'
         CAMPUS = 'CAMPUS', 'Campus-specific'
+        DEPARTMENT = 'DEPARTMENT', 'Department-specific'
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -156,6 +158,13 @@ class UserAccessAssignment(models.Model):
         blank=True,
         related_name='user_access_assignments'
     )
+    campus_department = models.ForeignKey(
+        CampusDepartment,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='user_access_assignments'
+    )
     is_active = models.BooleanField(default=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -175,21 +184,33 @@ class UserAccessAssignment(models.Model):
                         scope_type="TRUST",
                         organization__isnull=False,
                         zone__isnull=True,
-                        campus__isnull=True
+                        campus__isnull=True,
+                        campus_department__isnull=True
                     )
                     |
                     models.Q(
                         scope_type="ZONE",
                         organization__isnull=True,
                         zone__isnull=False,
-                        campus__isnull=True
+                        campus__isnull=True,
+                        campus_department__isnull=True
+
                     )
                     |
                     models.Q(
                         scope_type="CAMPUS",
                         organization__isnull=True,
                         zone__isnull=True,
-                        campus__isnull=False
+                        campus__isnull=False,
+                        campus_department__isnull=True
+                    )
+                    |
+                    models.Q(
+                        scope_type="DEPARTMENT",
+                        organization__isnull=True,
+                        zone__isnull=True,
+                        campus__isnull=True,
+                        campus_department__isnull=False
                     )
                 ),
                 name="valid_user_access_scope"
@@ -200,22 +221,57 @@ class UserAccessAssignment(models.Model):
                     "scope_type",
                     "organization",
                     "zone",
-                    "campus"
+                    "campus",
+                    "campus_department"
                 ],
                 nulls_distinct=False,
                 name="unique_user_role_scope"
             )
         ]
     def clean(self):
-        if self.scope_type == self.ScopeType.TRUST:
-            if not self.organization_id or self.zone_id or self.campus_id:
-                raise ValidationError("Trust-wide access requires an organization only.")
-        elif self.scope_type == self.ScopeType.ZONE:
-            if not self.zone_id or self.organization_id or self.campus_id:
-                raise ValidationError("Zone access requires a zone only.")    
-        elif self.scope_type == self.ScopeType.CAMPUS:
-            if not self.campus_id or self.organization_id or self.zone_id:
-                raise ValidationError("Campus access requires a campus only.")
+            if self.scope_type == self.ScopeType.TRUST:
+                if (
+                    not self.organization_id
+                    or self.zone_id
+                    or self.campus_id
+                    or self.campus_department_id
+                ):
+                    raise ValidationError(
+                        "Trust-wide access requires an organization only."
+                    )
+
+            elif self.scope_type == self.ScopeType.ZONE:
+                if (
+                    not self.zone_id
+                    or self.organization_id
+                    or self.campus_id
+                    or self.campus_department_id
+                ):
+                    raise ValidationError(
+                        "Zone access requires a zone only."
+                    )
+
+            elif self.scope_type == self.ScopeType.CAMPUS:
+                if (
+                    not self.campus_id
+                    or self.organization_id
+                    or self.zone_id
+                    or self.campus_department_id
+                ):
+                    raise ValidationError(
+                        "Campus access requires a campus only."
+                    )
+
+            elif self.scope_type == self.ScopeType.DEPARTMENT:
+                if (
+                    not self.campus_department_id
+                    or self.organization_id
+                    or self.zone_id
+                    or self.campus_id
+                ):
+                    raise ValidationError(
+                        "Department access requires a campus department only."
+                    )
     def __str__(self):
         return f"{self.user.email} - ({self.scope_type})"
 class UserAccessAssignmentPermissions(models.Model):

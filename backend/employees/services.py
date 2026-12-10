@@ -16,7 +16,8 @@ def get_accessible_employees(user, permission_code="employees.view"):
 
     Trust assignments include all campuses in that Trust.
     Zone assignments include all campuses in that Zone.
-    Campus assignments include only that Campus.
+    Campus assignments include all departments in that Campus.
+    Department assignments include only their assigned department.
 
     Any matching DENY overrides matching ALLOW.
     """
@@ -70,6 +71,11 @@ def get_accessible_employees(user, permission_code="employees.view"):
                 campus_department__campus_id=assignment.campus_id
             )
 
+        elif assignment.scope_type == "DEPARTMENT":
+            allowed_scope |= Q(
+                campus_department_id=assignment.campus_department_id
+            )
+
     # 6. Build the organizational scope for DENY.
     denied_scope = Q(pk__in=[])
 
@@ -89,6 +95,11 @@ def get_accessible_employees(user, permission_code="employees.view"):
         elif assignment.scope_type == "CAMPUS":
             denied_scope |= Q(
                 campus_department__campus_id=assignment.campus_id
+            )
+
+        elif assignment.scope_type == "DEPARTMENT":
+            denied_scope |= Q(
+                campus_department_id=assignment.campus_department_id
             )
 
     # 7. Return allowed employees, excluding denied employees.
