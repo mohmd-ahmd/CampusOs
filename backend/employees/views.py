@@ -1,5 +1,5 @@
 
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, NotFound
 from accounts.services.authorization import has_permission
 from rest_framework import generics
 from rest_framework import filters
@@ -174,8 +174,8 @@ class EmployeeTransferHistoryAPIView(generics.ListAPIView):
         ).filter(id=employee_id).first()
 
         if accessible_employee is None:
-            raise PermissionDenied(
-                "You do not have permission to view this employee's history."
+            raise NotFound(
+                "Employee not found."
             )
 
         return EmployeeTransferHistory.objects.filter(

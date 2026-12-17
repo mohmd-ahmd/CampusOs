@@ -45,6 +45,15 @@ class Employee(models.Model):
 
     class Meta:
         ordering = ['full_name']
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(date_of_confirmation__isnull=True) |  
+                    models.Q(date_of_confirmation__gte=models.F('date_joined'))
+                ),
+                name='confirmation_date_after_joining',
+            )
+        ]
 
     def __str__(self):
         return f"{self.employee_id} - {self.full_name}"
@@ -81,6 +90,12 @@ class EmployeeTransferHistory(models.Model):
 
     class Meta:
         ordering = ['-transfer_date', '-created_at']
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(from_department=models.F('to_department')),
+                name='transfer_departments_must_differ',
+            )
+        ]
 
     def __str__(self):
         return (

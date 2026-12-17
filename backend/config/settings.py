@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'organizations.apps.OrganizationsConfig',
     'departments.apps.DepartmentsConfig',
     'employees.apps.EmployeesConfig',
+    'performance.apps.PerformanceConfig',
 
 ]
 
