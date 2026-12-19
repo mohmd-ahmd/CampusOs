@@ -10,6 +10,7 @@ class PerformanceParameterSerializer(serializers.ModelSerializer):
         fields = [
             'id',
             'name',
+            'parameter_type',
             'description',
             'max_marks',
             'display_order',

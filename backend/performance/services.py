@@ -2,7 +2,11 @@
 from django.db import transaction
 from django.db.models import Max
 from django.core.exceptions import ValidationError
-
+from .models import(
+    MonthlyPerformanceIssue,
+    PerformanceParameter,
+    IssuedParameter
+)
 from departments.models import Department
 from .models import PerformanceScheme, PerformanceParameter
 
@@ -44,6 +48,7 @@ def create_new_scheme_version(source_scheme_id, created_by):
         PerformanceParameter(
             scheme=new_scheme,
             name=parameter.name,
+            parameter_type=parameter.parameter_type,
             description=parameter.description,
             max_marks=parameter.max_marks,
             display_order=parameter.display_order,
@@ -53,6 +58,7 @@ def create_new_scheme_version(source_scheme_id, created_by):
     ]
 
     PerformanceParameter.objects.bulk_create(new_parameters)
+    
 
     return new_scheme
 
@@ -103,4 +109,61 @@ def activate_scheme(scheme_id):
     scheme.save(update_fields=['status', 'updated_at'])
 
     return scheme
+@transaction.atomic
+def issue_monthly_performance(issue_id, optional_parameter_ids=None):
+
+    if optional_parameter_ids is None:
+        optional_parameter_ids = []
+
+    issue = MonthlyPerformanceIssue.objects.select_for_update().get(
+        id=issue_id
+    )
+
+    if issue.status != MonthlyPerformanceIssue.Status.DRAFT:
+        raise ValidationError(
+            "Only draft evaluations can be issued."
+        )
+
+    issue.full_clean()
+
+    if issue.issued_parameters.exists():
+        raise ValidationError(
+            "Parameters have already been added to this issue."
+        )
+
+    parameters = PerformanceParameter.objects.filter(
+        scheme=issue.scheme,
+        is_active=True
+    )
+
+    monthly_parameters = parameters.filter(
+        parameter_type=PerformanceParameter.ParameterType.MONTHLY
+    )
+
+    optional_parameters = parameters.filter(
+        parameter_type=PerformanceParameter.ParameterType.OPTIONAL,
+        id__in=optional_parameter_ids
+    )
+
+    if optional_parameters.count() != len(set(optional_parameter_ids)):
+        raise ValidationError(
+            "Invalid optional parameters selected."
+        )
+
+    selected_parameters = list(monthly_parameters) + list(optional_parameters)
+
+    for parameter in selected_parameters:
+        issued_parameter = IssuedParameter(
+            issue=issue,
+            parameter=parameter,
+            max_marks=parameter.max_marks
+        )
+
+        issued_parameter.full_clean()
+        issued_parameter.save()
+
+    issue.status = MonthlyPerformanceIssue.Status.ISSUED
+    issue.save()
+
+    return issue
 
