@@ -3,13 +3,12 @@ from django.db import transaction
 from django.db.models import Max
 from django.core.exceptions import ValidationError
 from .models import(
+    PerformanceScheme,
     MonthlyPerformanceIssue,
     PerformanceParameter,
     IssuedParameter
 )
 from departments.models import Department
-from .models import PerformanceScheme, PerformanceParameter
-
 
 @transaction.atomic
 def create_new_scheme_version(source_scheme_id, created_by):
@@ -110,29 +109,52 @@ def activate_scheme(scheme_id):
 
     return scheme
 @transaction.atomic
-def issue_monthly_performance(issue_id, optional_parameter_ids=None):
+def issue_monthly_performance(
+    campus_department,
+    month,
+    created_by,
+    optional_parameter_ids=None
+):
 
     if optional_parameter_ids is None:
         optional_parameter_ids = []
 
-    issue = MonthlyPerformanceIssue.objects.select_for_update().get(
-        id=issue_id
+    # Determine the academic year.
+    if month.month >= 4:
+        start_year = month.year
+    else:
+        start_year = month.year - 1
+
+    academic_year = f"{start_year}-{start_year + 1}"
+
+    # Automatically find the active scheme.
+    scheme = PerformanceScheme.objects.filter(
+        department=campus_department.department,
+        academic_year=academic_year,
+        status=PerformanceScheme.Status.ACTIVE
+    ).first()
+
+    if not scheme:
+        raise ValidationError(
+            "No active performance scheme exists "
+            "for this department and academic year."
+        )
+
+    # Create the monthly issue.
+    issue = MonthlyPerformanceIssue(
+        scheme=scheme,
+        campus_department=campus_department,
+        month=month,
+        created_by=created_by,
+        status=MonthlyPerformanceIssue.Status.DRAFT
     )
 
-    if issue.status != MonthlyPerformanceIssue.Status.DRAFT:
-        raise ValidationError(
-            "Only draft evaluations can be issued."
-        )
-
     issue.full_clean()
+    issue.save()
 
-    if issue.issued_parameters.exists():
-        raise ValidationError(
-            "Parameters have already been added to this issue."
-        )
-
+    # Get active parameters.
     parameters = PerformanceParameter.objects.filter(
-        scheme=issue.scheme,
+        scheme=scheme,
         is_active=True
     )
 
@@ -150,7 +172,10 @@ def issue_monthly_performance(issue_id, optional_parameter_ids=None):
             "Invalid optional parameters selected."
         )
 
-    selected_parameters = list(monthly_parameters) + list(optional_parameters)
+    selected_parameters = (
+        list(monthly_parameters) +
+        list(optional_parameters)
+    )
 
     for parameter in selected_parameters:
         issued_parameter = IssuedParameter(
@@ -163,7 +188,6 @@ def issue_monthly_performance(issue_id, optional_parameter_ids=None):
         issued_parameter.save()
 
     issue.status = MonthlyPerformanceIssue.Status.ISSUED
-    issue.save()
+    issue.save(update_fields=['status', 'updated_at'])
 
     return issue
-

@@ -168,7 +168,7 @@ class MonthlyPerformanceIssue(models.Model):
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
-        related_name='created_performacnce_issues'
+        related_name='created_performance_issues'
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -182,11 +182,57 @@ class MonthlyPerformanceIssue(models.Model):
                 name='unique_monthly_performance_issue'
             ),
         ]
+    def clean(self):
+            errors = {}
+    
+            if self.scheme_id and self.campus_department_id:
+    
+                if self.scheme.status != PerformanceScheme.Status.ACTIVE:
+                    errors["scheme"] = (
+                        "Only an active performance scheme can be used."
+                    )
+    
+                if self.scheme.department_id != self.campus_department.department_id:
+                    errors["scheme"] = (
+                        "The scheme must belong to the same department."
+                    )
+    
+                if not self.campus_department.is_active:
+                    errors["campus_department"] = (
+                        "This campus department is inactive."
+                    )
+    
+                if not self.campus_department.department.is_active:
+                    errors["campus_department"] = (
+                        "The department is inactive."
+                    )
+    
+            if self.month and self.month.day != 1:
+                errors["month"] = (
+                    "The month must be represented by its first day."
+                )
+            if self.scheme_id and self.month:
+                start_year = int(self.scheme.academic_year.split("-")[0])
+
+                if self.month.month >= 4:
+                    expected_start_year = self.month.year
+                else:
+                    expected_start_year = self.month.year - 1
+
+                if start_year != expected_start_year:
+                    errors["month"] = (
+                        "The selected month does not belong "
+                        "to the scheme's academic year."
+                    )
+            if errors:
+                raise ValidationError(errors)
+            
     def __str__(self):
         return (
             f"{self.campus_department} -"
             f"{self.month:%B %Y}"
         )
+    
 class IssuedParameter(models.Model):
 
     issue = models.ForeignKey(
@@ -207,38 +253,7 @@ class IssuedParameter(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
-    def clean(self):
-        errors = {}
-
-        if self.scheme_id and self.campus_department_id:
-
-            if self.scheme.status != PerformanceScheme.Status.ACTIVE:
-                errors["scheme"] = (
-                    "Only an active performance scheme can be used."
-                )
-
-            if self.scheme.department_id != self.campus_department.department_id:
-                errors["scheme"] = (
-                    "The scheme must belong to the same department."
-                )
-
-            if not self.campus_department.is_active:
-                errors["campus_department"] = (
-                    "This campus department is inactive."
-                )
-
-            if not self.campus_department.department.is_active:
-                errors["campus_department"] = (
-                    "The department is inactive."
-                )
-
-        if self.month and self.month.day != 1:
-            errors["month"] = (
-                "The month must be represented by its first day."
-            )
-
-        if errors:
-            raise ValidationError(errors)
+   
 
     class Meta:
         ordering = ['id']
@@ -321,9 +336,109 @@ class EmployeePerformance(models.Model):
                 name='unique_employee_performance_issue'
             ),
         ]
+    def clean(self):
+        errors = {}
 
+        if self.employee_id and self.issue_id:
+            if (
+                self._state.adding
+                and self.issue.status != MonthlyPerformanceIssue.Status.ISSUED
+            ):
+                errors["issue"] = (
+                    "Employee evaluations can only be created "
+                    "for an issued monthly performance."
+                )
+            if (
+                self.employee.campus_department_id
+                != self.issue.campus_department_id
+            ):
+                errors["employee"] = (
+                    "This employee does not belong "
+                    "to the selected campus department."
+                )
+
+        if errors:
+            raise ValidationError(errors)
     def __str__(self):
         return (
             f"{self.employee.employee_id} - "
             f"{self.issue}"
         )
+class EmployeePerformanceScore(models.Model):
+
+    evaluation = models.ForeignKey(
+        EmployeePerformance,
+        on_delete=models.CASCADE,
+        related_name='scores'
+    )
+
+    issued_parameter = models.ForeignKey(
+        IssuedParameter,
+        on_delete=models.PROTECT,
+        related_name='employee_scores'
+    )
+
+    obtained_marks = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        null=True,
+        blank=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['issued_parameter__id']
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=['evaluation', 'issued_parameter'],
+                name='unique_score_per_evaluation_parameter'
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(obtained_marks__isnull=True) |
+                    Q(obtained_marks__gte=0)
+                ),
+                name='obtained_marks_non_negative'
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.evaluation.employee.employee_id} - "
+            f"{self.issued_parameter.parameter.name}"
+        )
+    def clean(self):
+        errors = {}
+
+        if self.evaluation_id and self.issued_parameter_id:
+
+            if (
+                self.evaluation.issue_id
+                != self.issued_parameter.issue_id
+            ):
+                errors["issued_parameter"] = (
+                    "This parameter does not belong "
+                    "to this employee's monthly evaluation."
+                )
+
+            if (
+                self.obtained_marks is not None
+                and self.obtained_marks > self.issued_parameter.max_marks
+            ):
+                errors["obtained_marks"] = (
+                    "Obtained marks cannot exceed maximum marks."
+                )
+
+        if (
+            self.obtained_marks is not None
+            and self.obtained_marks < 0
+        ):
+            errors["obtained_marks"] = (
+                "Obtained marks cannot be negative."
+            )
+
+        if errors:
+            raise ValidationError(errors)

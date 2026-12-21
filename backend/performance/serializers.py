@@ -1,8 +1,11 @@
 
 from rest_framework import serializers
-from .models import PerformanceScheme, PerformanceParameter
-
-
+from django.db import transaction
+from .models import (
+    PerformanceScheme, PerformanceParameter, MonthlyPerformanceIssue,
+)
+from .services import issue_monthly_performance
+from django.core.exceptions import ValidationError as DjangoValidationError
 class PerformanceParameterSerializer(serializers.ModelSerializer):
 
     class Meta:
@@ -98,10 +101,15 @@ class PerformanceSchemeSerializer(serializers.ModelSerializer):
 
         return value
 
+    @transaction.atomic
     def create(self, validated_data):
+
         parameters_data = validated_data.pop('parameters')
 
-        scheme = PerformanceScheme.objects.create(**validated_data)
+        scheme = PerformanceScheme.objects.create(
+            created_by=self.context['request'].user,
+            **validated_data
+        )
 
         PerformanceParameter.objects.bulk_create([
             PerformanceParameter(
@@ -143,4 +151,49 @@ class PerformanceSchemeSerializer(serializers.ModelSerializer):
             ])
 
         return instance
+class MonthlyPerformanceIssueSerializer(serializers.ModelSerializer):
 
+    optional_parameter_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        required=False,
+        write_only=True,
+        default=list
+    )
+
+    class Meta:
+        model = MonthlyPerformanceIssue
+
+        fields = [
+            'id',
+            'campus_department',
+            'month',
+            'optional_parameter_ids',
+            'scheme',
+            'status',
+            'created_by',
+            'created_at',
+        ]
+
+        read_only_fields = [
+            'id',
+            'scheme',
+            'status',
+            'created_by',
+            'created_at',
+        ]
+
+    def create(self, validated_data):
+        optional_parameter_ids = validated_data.pop(
+            'optional_parameter_ids', []
+        )
+
+        try:
+            return issue_monthly_performance(
+                campus_department=validated_data['campus_department'],
+                month=validated_data['month'],
+                created_by=self.context['request'].user,
+                optional_parameter_ids=optional_parameter_ids
+            )
+
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages)
