@@ -1,8 +1,15 @@
 from django.urls import path
-
 from .views import (
     MonthlyPerformanceIssueCreateAPIView,
-    PerformanceSchemeCreateAPIView
+    PerformanceSchemeCreateAPIView,
+    EmployeePerformanceSubmitAPIView,
+    EmployeePerformanceApproveAPIView,
+    EmployeePerformanceCreateAPIView,
+    EmployeePerformanceScoreCreateAPIView,
+    EmployeePerformanceRejectAPIView,
+    EmployeePerformanceScoreUpdateAPIView,
+    EmployeePerformanceReopenAPIView,
+    EmployeePerformanceDetailAPIView
 )
 urlpatterns = [
     path(
@@ -14,5 +21,45 @@ urlpatterns = [
         "schemes/",
         PerformanceSchemeCreateAPIView.as_view(),
         name="performance-scheme-create"
+    ),
+    path(
+        "employee-performance/",
+        EmployeePerformanceCreateAPIView.as_view(),
+        name="employee-performance-create"
+    ),
+    path(
+        "employee-performance-scores/",
+        EmployeePerformanceScoreCreateAPIView.as_view(),
+        name="employee-performance-score-create"
+    ),
+    path(
+    "employee-performance/<int:pk>/submit/",
+    EmployeePerformanceSubmitAPIView.as_view(),
+    name="employee-performance-submit"
+    ),
+    path(
+        "employee-performance/<int:pk>/approve/",
+        EmployeePerformanceApproveAPIView.as_view(),
+        name="employe-performance-approve"
+    ),
+    path(
+    "employee-performance/<int:pk>/reject/",
+    EmployeePerformanceRejectAPIView.as_view(),
+    name="employee-performance-reject"
+    ),
+    path(
+    "employee-performance-scores/<int:pk>/",
+    EmployeePerformanceScoreUpdateAPIView.as_view(),
+    name="employee-performance-score-update"
+    ),
+    path(
+    "employee-performance/<int:pk>/reopen/",
+    EmployeePerformanceReopenAPIView.as_view(),
+    name="employee-performance-reopen"
+    ),
+    path(
+    "employee-performance/<int:pk>/",
+    EmployeePerformanceDetailAPIView.as_view(),
+    name="employee-performance-detail"
     ),
 ]

@@ -442,3 +442,23 @@ class EmployeePerformanceScore(models.Model):
 
         if errors:
             raise ValidationError(errors)
+class EmployeePerformanceRejection(models.Model):
+    evaluation = models.ForeignKey(
+        EmployeePerformance,
+        on_delete=models.PROTECT,
+        related_name="rejections"
+    )
+    reason = models.TextField()
+    rejected_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="performance_rejections"
+    )
+    rejected_at = models.DateTimeField(
+        auto_now_add=True
+    )
+    class Meta:
+        ordering = ["-rejected_at"]
+
+    def __str__(self):
+        return f"Rejection - Evaluation {self.evaluation_id}"
