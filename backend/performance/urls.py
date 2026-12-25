@@ -1,4 +1,9 @@
 from django.urls import path
+from .annual_report_views import AnnualPerformanceReportAPIView
+from .ranking_views import AnnualPerformanceRankingAPIView
+from .department_summary_views import (
+    DepartmentPerformanceSummaryAPIView,
+)
 from .views import (
     MonthlyPerformanceIssueCreateAPIView,
     PerformanceSchemeCreateAPIView,
@@ -62,4 +67,19 @@ urlpatterns = [
     EmployeePerformanceDetailAPIView.as_view(),
     name="employee-performance-detail"
     ),
-]
+    path(
+    "annual-report/<int:employee_id>/",
+    AnnualPerformanceReportAPIView.as_view(),
+    name="annual-performance-report"
+    ),
+    path(
+    "annual-ranking/",
+    AnnualPerformanceRankingAPIView.as_view(),
+    name="annual-performance-ranking",
+    ),
+    path(
+    "department-summary/",
+    DepartmentPerformanceSummaryAPIView.as_view(),
+    name="department-performance-summary",
+    ),
+]   
