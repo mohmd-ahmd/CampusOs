@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     #Thirs-party applications
     'rest_framework',
     'django_filters',
+    "rest_framework_simplejwt.token_blacklist",
 
     # CampusOS applications
     'accounts.apps.AccountsConfig',
@@ -158,7 +159,8 @@ REST_FRAMEWORK = {
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
-    'SIGNING_KEY': os.getenv('JWT_SIGNING_KEY')
+    'SIGNING_KEY': os.getenv('JWT_SIGNING_KEY'),
+    'CHECK_REVOKE_TOKEN': True,
 }
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'

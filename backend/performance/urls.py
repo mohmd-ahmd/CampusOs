@@ -1,6 +1,8 @@
 from django.urls import path
 from .annual_report_views import AnnualPerformanceReportAPIView
 from .ranking_views import AnnualPerformanceRankingAPIView
+from .history_views import EmployeePerformanceHistoryAPIView
+from .trend_views import MonthlyPerformanceTrendAPIView
 from .department_summary_views import (
     DepartmentPerformanceSummaryAPIView,
 )
@@ -14,8 +16,9 @@ from .views import (
     EmployeePerformanceRejectAPIView,
     EmployeePerformanceScoreUpdateAPIView,
     EmployeePerformanceReopenAPIView,
-    EmployeePerformanceDetailAPIView
+    EmployeePerformanceDetailAPIView,
 )
+from .dashboard_views import PerformanceDashboardAPIView
 urlpatterns = [
     path(
         "monthly-issues/",
@@ -81,5 +84,20 @@ urlpatterns = [
     "department-summary/",
     DepartmentPerformanceSummaryAPIView.as_view(),
     name="department-performance-summary",
+    ),
+    path(
+        "dashboard/",
+        PerformanceDashboardAPIView.as_view(),
+        name="performance-dashboard",
+    ),
+    path(
+    "employee-history/<int:employee_id>/",
+    EmployeePerformanceHistoryAPIView.as_view(),
+    name="employee-performance-history",
+    ),
+    path(
+    "monthly-trend/",
+    MonthlyPerformanceTrendAPIView.as_view(),
+    name="monthly-performance-trend",
     ),
 ]   
