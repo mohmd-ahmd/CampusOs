@@ -1,0 +1,151 @@
+Date : 2026-12-29 11:27:19
+Directory : d:\PROJECTS\CampusOs\backend
+Total : 102 files,  6085 codes, 168 comments, 1481 blanks, all 7734 lines
+
+Languages
++------------+------------+------------+------------+------------+------------+
+| language   | files      | code       | comment    | blank      | total      |
++------------+------------+------------+------------+------------+------------+
+| Python     |        101 |      6,006 |        166 |      1,449 |      7,621 |
+| JavaScript |          1 |         79 |          2 |         32 |        113 |
++------------+------------+------------+------------+------------+------------+
+
+Directories
++-----------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                                                  | files      | code       | comment    | blank      | total      |
++-----------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                                                     |        102 |      6,085 |        168 |      1,481 |      7,734 |
+| . (Files)                                                                                                             |          1 |         15 |          3 |          5 |         23 |
+| accounts                                                                                                              |         25 |      1,152 |         22 |        232 |      1,406 |
+| accounts (Files)                                                                                                      |          8 |        761 |          2 |        130 |        893 |
+| accounts\management                                                                                                   |          5 |         68 |         11 |         24 |        103 |
+| accounts\management (Files)                                                                                           |          3 |          0 |          0 |          3 |          3 |
+| accounts\management\commands                                                                                          |          2 |         68 |         11 |         21 |        100 |
+| accounts\migrations                                                                                                   |         10 |        249 |          9 |         56 |        314 |
+| accounts\services                                                                                                     |          2 |         74 |          0 |         22 |         96 |
+| config                                                                                                                |          5 |        133 |         62 |         46 |        241 |
+| departments                                                                                                           |         13 |        376 |         12 |        119 |        507 |
+| departments (Files)                                                                                                   |          9 |        248 |          8 |         73 |        329 |
+| departments\migrations                                                                                                |          3 |         49 |          2 |         14 |         65 |
+| departments\static                                                                                                    |          1 |         79 |          2 |         32 |        113 |
+| departments\static\departments                                                                                        |          1 |         79 |          2 |         32 |        113 |
+| departments\static\departments\js                                                                                     |          1 |         79 |          2 |         32 |        113 |
+| employees                                                                                                             |         16 |        763 |         30 |        213 |      1,006 |
+| employees (Files)                                                                                                     |         10 |        667 |         25 |        181 |        873 |
+| employees\migrations                                                                                                  |          6 |         96 |          5 |         32 |        133 |
+| organizations                                                                                                         |         14 |        715 |          6 |        152 |        873 |
+| organizations (Files)                                                                                                 |          8 |        514 |          1 |        119 |        634 |
+| organizations\migrations                                                                                              |          6 |        201 |          5 |         33 |        239 |
+| performance                                                                                                           |         28 |      2,931 |         33 |        714 |      3,678 |
+| performance (Files)                                                                                                   |         18 |      2,705 |         24 |        658 |      3,387 |
+| performance\migrations                                                                                                |         10 |        226 |          9 |         56 |        291 |
++-----------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++-----------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| filename                                                                                                              | language   | code       | comment    | blank      | total      |
++-----------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| d:\PROJECTS\CampusOs\backend\accounts\__init__.py                                                                     | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\accounts\admin.py                                                                        | Python     |         75 |          1 |         10 |         86 |
+| d:\PROJECTS\CampusOs\backend\accounts\apps.py                                                                         | Python     |          4 |          0 |          3 |          7 |
+| d:\PROJECTS\CampusOs\backend\accounts\management\__init__.py                                                          | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\accounts\management\admin.py                                                             | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\accounts\management\commands\__init__.py                                                 | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\accounts\management\commands\setup_access_control.py                                     | Python     |         68 |         11 |         20 |         99 |
+| d:\PROJECTS\CampusOs\backend\accounts\management\models.py                                                            | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\accounts\migrations\0001_initial.py                                                      | Python     |         35 |          1 |          7 |         43 |
+| d:\PROJECTS\CampusOs\backend\accounts\migrations\0002_alter_user_managers.py                                          | Python     |         12 |          1 |          6 |         19 |
+| d:\PROJECTS\CampusOs\backend\accounts\migrations\0003_permission_role_rolepermission_role_permissions_and_more.py     | Python     |         81 |          1 |          6 |         88 |
+| d:\PROJECTS\CampusOs\backend\accounts\migrations\0004_rename_useracessassignment_useraccessassignment.py              | Python     |         12 |          1 |          6 |         19 |
+| d:\PROJECTS\CampusOs\backend\accounts\migrations\0005_useraccessassignmentpermissions.py                              | Python     |         21 |          1 |          6 |         28 |
+| d:\PROJECTS\CampusOs\backend\accounts\migrations\0006_alter_useraccessassignment_options_and_more.py                  | Python     |         24 |          1 |          6 |         31 |
+| d:\PROJECTS\CampusOs\backend\accounts\migrations\0007_user_is_main_hr.py                                              | Python     |         12 |          1 |          6 |         19 |
+| d:\PROJECTS\CampusOs\backend\accounts\migrations\0008_alter_user_options_user_only_one_main_hr_account.py             | Python     |         16 |          1 |          6 |         23 |
+| d:\PROJECTS\CampusOs\backend\accounts\migrations\0009_remove_useraccessassignment_valid_user_access_scope_and_more.py | Python     |         36 |          1 |          6 |         43 |
+| d:\PROJECTS\CampusOs\backend\accounts\migrations\__init__.py                                                          | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\accounts\models.py                                                                       | Python     |        291 |          0 |         18 |        309 |
+| d:\PROJECTS\CampusOs\backend\accounts\serializers.py                                                                  | Python     |        181 |          0 |         50 |        231 |
+| d:\PROJECTS\CampusOs\backend\accounts\services\__init__.py                                                            | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\accounts\services\authorization.py                                                       | Python     |         74 |          0 |         21 |         95 |
+| d:\PROJECTS\CampusOs\backend\accounts\tests.py                                                                        | Python     |          1 |          1 |          2 |          4 |
+| d:\PROJECTS\CampusOs\backend\accounts\urls.py                                                                         | Python     |         58 |          0 |          8 |         66 |
+| d:\PROJECTS\CampusOs\backend\accounts\views.py                                                                        | Python     |        151 |          0 |         38 |        189 |
+| d:\PROJECTS\CampusOs\backend\config\__init__.py                                                                       | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\config\asgi.py                                                                           | Python     |          4 |          8 |          5 |         17 |
+| d:\PROJECTS\CampusOs\backend\config\settings.py                                                                       | Python     |        102 |         30 |         35 |        167 |
+| d:\PROJECTS\CampusOs\backend\config\urls.py                                                                           | Python     |         23 |         16 |          0 |         39 |
+| d:\PROJECTS\CampusOs\backend\config\wsgi.py                                                                           | Python     |          4 |          8 |          5 |         17 |
+| d:\PROJECTS\CampusOs\backend\departments\__init__.py                                                                  | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\departments\admin.py                                                                     | Python     |        133 |          5 |         40 |        178 |
+| d:\PROJECTS\CampusOs\backend\departments\apps.py                                                                      | Python     |          4 |          0 |          3 |          7 |
+| d:\PROJECTS\CampusOs\backend\departments\migrations\0001_initial.py                                                   | Python     |         24 |          1 |          7 |         32 |
+| d:\PROJECTS\CampusOs\backend\departments\migrations\0002_campusdepartment.py                                          | Python     |         25 |          1 |          6 |         32 |
+| d:\PROJECTS\CampusOs\backend\departments\migrations\__init__.py                                                       | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\departments\models.py                                                                    | Python     |         62 |          1 |         13 |         76 |
+| d:\PROJECTS\CampusOs\backend\departments\pagination.py                                                                | Python     |          5 |          0 |          2 |          7 |
+| d:\PROJECTS\CampusOs\backend\departments\serializers.py                                                               | Python     |          6 |          0 |          3 |          9 |
+| d:\PROJECTS\CampusOs\backend\departments\static\departments\js\campus_department_admin.js                             | JavaScript |         79 |          2 |         32 |        113 |
+| d:\PROJECTS\CampusOs\backend\departments\tests.py                                                                     | Python     |          1 |          1 |          2 |          4 |
+| d:\PROJECTS\CampusOs\backend\departments\urls.py                                                                      | Python     |         14 |          0 |          1 |         15 |
+| d:\PROJECTS\CampusOs\backend\departments\views.py                                                                     | Python     |         23 |          1 |          8 |         32 |
+| d:\PROJECTS\CampusOs\backend\employees\__init__.py                                                                    | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\employees\admin.py                                                                       | Python     |          1 |          1 |          2 |          4 |
+| d:\PROJECTS\CampusOs\backend\employees\apps.py                                                                        | Python     |          4 |          0 |          3 |          7 |
+| d:\PROJECTS\CampusOs\backend\employees\migrations\0001_initial.py                                                     | Python     |         28 |          1 |          7 |         36 |
+| d:\PROJECTS\CampusOs\backend\employees\migrations\0002_rename_camppus_department_employee_campus_department.py        | Python     |         12 |          1 |          6 |         19 |
+| d:\PROJECTS\CampusOs\backend\employees\migrations\0003_alter_employee_options.py                                      | Python     |         11 |          1 |          6 |         18 |
+| d:\PROJECTS\CampusOs\backend\employees\migrations\0004_employeetransferhistory.py                                     | Python     |         27 |          1 |          6 |         34 |
+| d:\PROJECTS\CampusOs\backend\employees\migrations\0005_employee_confirmation_date_after_joining_and_more.py           | Python     |         18 |          1 |          6 |         25 |
+| d:\PROJECTS\CampusOs\backend\employees\migrations\__init__.py                                                         | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\employees\models.py                                                                      | Python     |         90 |          0 |         15 |        105 |
+| d:\PROJECTS\CampusOs\backend\employees\serializers.py                                                                 | Python     |        106 |          2 |         24 |        132 |
+| d:\PROJECTS\CampusOs\backend\employees\services.py                                                                    | Python     |         73 |         18 |         21 |        112 |
+| d:\PROJECTS\CampusOs\backend\employees\test_employees.py                                                              | Python     |        220 |          0 |         74 |        294 |
+| d:\PROJECTS\CampusOs\backend\employees\tests.py                                                                       | Python     |          1 |          1 |          2 |          4 |
+| d:\PROJECTS\CampusOs\backend\employees\urls.py                                                                        | Python     |         23 |          0 |          2 |         25 |
+| d:\PROJECTS\CampusOs\backend\employees\views.py                                                                       | Python     |        149 |          3 |         37 |        189 |
+| d:\PROJECTS\CampusOs\backend\manage.py                                                                                | Python     |         15 |          3 |          5 |         23 |
+| d:\PROJECTS\CampusOs\backend\organizations\__init__.py                                                                | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\organizations\admin.py                                                                   | Python     |         94 |          0 |         13 |        107 |
+| d:\PROJECTS\CampusOs\backend\organizations\apps.py                                                                    | Python     |          4 |          0 |          3 |          7 |
+| d:\PROJECTS\CampusOs\backend\organizations\migrations\0001_initial.py                                                 | Python     |         26 |          1 |          7 |         34 |
+| d:\PROJECTS\CampusOs\backend\organizations\migrations\0002_rename_adress_organization_address_and_more.py             | Python     |         27 |          1 |          6 |         34 |
+| d:\PROJECTS\CampusOs\backend\organizations\migrations\0003_organizationhead.py                                        | Python     |         22 |          1 |          6 |         29 |
+| d:\PROJECTS\CampusOs\backend\organizations\migrations\0004_alter_organization_options_and_more.py                     | Python     |        115 |          1 |          7 |        123 |
+| d:\PROJECTS\CampusOs\backend\organizations\migrations\0005_alter_trustee_options.py                                   | Python     |         11 |          1 |          6 |         18 |
+| d:\PROJECTS\CampusOs\backend\organizations\migrations\__init__.py                                                     | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\organizations\models.py                                                                  | Python     |        148 |          0 |         21 |        169 |
+| d:\PROJECTS\CampusOs\backend\organizations\serializers.py                                                             | Python     |        115 |          0 |         17 |        132 |
+| d:\PROJECTS\CampusOs\backend\organizations\tests.py                                                                   | Python     |          1 |          1 |          2 |          4 |
+| d:\PROJECTS\CampusOs\backend\organizations\urls.py                                                                    | Python     |         35 |          0 |          8 |         43 |
+| d:\PROJECTS\CampusOs\backend\organizations\views.py                                                                   | Python     |        117 |          0 |         54 |        171 |
+| d:\PROJECTS\CampusOs\backend\performance\__init__.py                                                                  | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\performance\admin.py                                                                     | Python     |         26 |          0 |          6 |         32 |
+| d:\PROJECTS\CampusOs\backend\performance\annual_report_views.py                                                       | Python     |         49 |          0 |          1 |         50 |
+| d:\PROJECTS\CampusOs\backend\performance\annual_reports.py                                                            | Python     |         56 |          0 |         20 |         76 |
+| d:\PROJECTS\CampusOs\backend\performance\apps.py                                                                      | Python     |          4 |          0 |          3 |          7 |
+| d:\PROJECTS\CampusOs\backend\performance\dashboard_views.py                                                           | Python     |        102 |          0 |         25 |        127 |
+| d:\PROJECTS\CampusOs\backend\performance\department_summary_views.py                                                  | Python     |        100 |          0 |         33 |        133 |
+| d:\PROJECTS\CampusOs\backend\performance\history_views.py                                                             | Python     |         53 |          0 |         16 |         69 |
+| d:\PROJECTS\CampusOs\backend\performance\migrations\0001_initial.py                                                   | Python     |         64 |          1 |          7 |         72 |
+| d:\PROJECTS\CampusOs\backend\performance\migrations\0002_performanceparameter_parameter_type.py                       | Python     |         12 |          1 |          6 |         19 |
+| d:\PROJECTS\CampusOs\backend\performance\migrations\0003_monthlyperformanceissue.py                                   | Python     |         28 |          1 |          6 |         35 |
+| d:\PROJECTS\CampusOs\backend\performance\migrations\0004_issuedparameter.py                                           | Python     |         22 |          1 |          6 |         29 |
+| d:\PROJECTS\CampusOs\backend\performance\migrations\0005_employeeperformance.py                                       | Python     |         27 |          1 |          6 |         34 |
+| d:\PROJECTS\CampusOs\backend\performance\migrations\0006_employeeperformancescore.py                                  | Python     |         23 |          1 |          6 |         30 |
+| d:\PROJECTS\CampusOs\backend\performance\migrations\0007_alter_monthlyperformanceissue_created_by.py                  | Python     |         15 |          1 |          6 |         22 |
+| d:\PROJECTS\CampusOs\backend\performance\migrations\0008_employeeperformancerejection.py                              | Python     |         23 |          1 |          6 |         30 |
+| d:\PROJECTS\CampusOs\backend\performance\migrations\0009_rename_evalution_employeeperformancerejection_evaluation.py  | Python     |         12 |          1 |          6 |         19 |
+| d:\PROJECTS\CampusOs\backend\performance\migrations\__init__.py                                                       | Python     |          0 |          0 |          1 |          1 |
+| d:\PROJECTS\CampusOs\backend\performance\models.py                                                                    | Python     |        384 |          0 |         80 |        464 |
+| d:\PROJECTS\CampusOs\backend\performance\ranking_views.py                                                             | Python     |         81 |          0 |         27 |        108 |
+| d:\PROJECTS\CampusOs\backend\performance\serializers.py                                                               | Python     |        280 |          1 |         61 |        342 |
+| d:\PROJECTS\CampusOs\backend\performance\services.py                                                                  | Python     |        146 |         11 |         36 |        193 |
+| d:\PROJECTS\CampusOs\backend\performance\test_annual_reports.py                                                       | Python     |        149 |          0 |         32 |        181 |
+| d:\PROJECTS\CampusOs\backend\performance\test_dashboard.py                                                            | Python     |        226 |          6 |         53 |        285 |
+| d:\PROJECTS\CampusOs\backend\performance\test_evaluations.py                                                          | Python     |        614 |          6 |        168 |        788 |
+| d:\PROJECTS\CampusOs\backend\performance\trend_views.py                                                               | Python     |         71 |          0 |         19 |         90 |
+| d:\PROJECTS\CampusOs\backend\performance\urls.py                                                                      | Python     |        103 |          0 |          1 |        104 |
+| d:\PROJECTS\CampusOs\backend\performance\views.py                                                                     | Python     |        261 |          0 |         76 |        337 |
+| Total                                                                                                                 |            |      6,085 |        168 |      1,481 |      7,734 |
++-----------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+

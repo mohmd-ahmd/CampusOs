@@ -18,6 +18,7 @@ class UserSerializer(serializers.ModelSerializer):
         write_only=True,
         required=False,
         min_length=8,
+        trim_whitespace=False,
     )
 
     class Meta:
@@ -41,19 +42,33 @@ class UserSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         password = attrs.get("password")
 
+        # Password is required when creating a user
         if self.instance is None and not password:
             raise serializers.ValidationError({
                 "password": "Password is required."
             })
 
+        # Prevent password changes through the general User API
+        if self.instance and "password" in attrs:
+            raise serializers.ValidationError({
+                "password": "Use the dedicated password reset endpoint."
+            })
+
+        # Prevent Main HR deactivation
         if self.instance and self.instance.is_main_hr:
             if attrs.get("is_active") is False:
                 raise serializers.ValidationError({
                     "is_active": "Main HR cannot be deactivated."
                 })
 
+        # Validate password strength during user creation
         if password:
-            validate_password(password, self.instance)
+            try:
+                validate_password(password, self.instance)
+            except DjangoValidationError as error:
+                raise serializers.ValidationError({
+                    "password": error.messages
+                })
 
         return attrs
 
@@ -68,17 +83,7 @@ class UserSerializer(serializers.ModelSerializer):
         return user
 
     def update(self, instance, validated_data):
-        password = validated_data.pop("password", None)
-
-        for field, value in validated_data.items():
-            setattr(instance, field, value)
-
-        if password:
-            instance.set_password(password)
-
-        instance.save()
-
-        return instance
+        return super().update(instance, validated_data)
 class PermissionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Permission
